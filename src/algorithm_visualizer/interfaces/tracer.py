@@ -26,4 +26,4 @@ class BaseTracer(ABC):
         Returns:
             An ExecutionTrace representing the steps taken during execution.
         """
-        pass
+        raise NotImplementedError

@@ -1,6 +1,6 @@
 """Unit tests for algorithm visualizer abstract interfaces."""
 
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 from typing import Any
 
 import pytest
@@ -23,7 +23,7 @@ def test_cannot_instantiate_base_interfaces() -> None:
         BaseVisualizer()  # type: ignore[abstract]
 
     with pytest.raises(TypeError):
-        BaseRenderer()  # type: ignore[abstract]
+        BaseRenderer[str]()  # type: ignore[abstract]
 
 
 def test_interface_implementations() -> None:
@@ -37,8 +37,8 @@ def test_interface_implementations() -> None:
         def visualize(self, trace: ExecutionTrace) -> list[VisualizationFrame]:
             return []
 
-    class MockRenderer(BaseRenderer):
-        def render(self, frames: list[VisualizationFrame]) -> str:
+    class MockRenderer(BaseRenderer[str]):
+        def render(self, frames: Sequence[VisualizationFrame]) -> str:
             return "rendered"
 
     tracer = MockTracer()
@@ -54,10 +54,20 @@ def test_interface_implementations() -> None:
         pass
 
     trace = tracer.trace(dummy_func)
-    assert trace.steps == []
+    assert list(trace.steps) == []
 
     frames = visualizer.visualize(trace)
     assert frames == []
 
     output = renderer.render(frames)
     assert output == "rendered"
+
+    # Calling through to the abstract method fails at the mistake, not later
+    with pytest.raises(NotImplementedError):
+        BaseTracer.trace(tracer, dummy_func)
+
+    with pytest.raises(NotImplementedError):
+        BaseVisualizer.visualize(visualizer, trace)
+
+    with pytest.raises(NotImplementedError):
+        BaseRenderer.render(renderer, frames)

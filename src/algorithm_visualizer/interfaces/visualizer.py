@@ -22,4 +22,4 @@ class BaseVisualizer(ABC):
         Returns:
             A list of VisualizationFrame objects representing the visual steps.
         """
-        pass
+        raise NotImplementedError
